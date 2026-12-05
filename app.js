@@ -505,7 +505,7 @@ async function importarPlanilla() {
       d.creado = new Date().toISOString(); d.creado_por = 'importación';
       await alta('clientes', d); existentes.add(llave(nombre, programa)); nuevos++;
     }
-    $('#cfResultado').textContent = `Listo: ${nuevos} clientes nuevos. ${repetidos} ya estaban (no se repiten). ${vacios} filas vacías.` +
+    $('#cfResultado').textContent = `Listo: ${nuevos} clientes nuevos. ${repetidos} ya estaban (no se repiten).` +
       (sinPagoHasta ? ` ${sinPagoHasta} sin columna "Pagó hasta": se tomaron como al día hasta ${mesTxt(mesHoy())}. Corregí en cada cliente los que deben.` : '');
     toast('Importación lista');
   } catch (e) { $('#cfResultado').textContent = 'No se pudo importar: ' + e.message; }

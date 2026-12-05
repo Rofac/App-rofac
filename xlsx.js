@@ -77,7 +77,7 @@ const XLSX_MINI = (() => {
       }
       filas[(+row.getAttribute('r') || filas.length + 1) - 1] = f;
     }
-    return filas.map(f => f || []);
+    return Array.from({ length: filas.length }, (_, i) => filas[i] || []);   // rellena las filas vacías (huecos) que deja Excel
   }
 
   /* ---------- escribir ---------- */
