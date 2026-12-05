@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Sólo los dos socios (mails de config.js). Cualquier otro mail no ve ni cambia nada.
+    match /{documento=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email in ['PEGAR_MAIL_RODRIGO', 'PEGAR_MAIL_FACUNDO'];
+    }
+  }
+}

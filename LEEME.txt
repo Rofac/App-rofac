@@ -1,0 +1,76 @@
+CONTROL DE LICENCIAS Y COBROS - RoFac
+Versión 1.0.2 (04/12/2026)
+
+QUÉ ES
+Una app para el celular (y la PC) para llevar:
+- Clientes: programa, contacto, teléfono, código de equipo, clave entregada, cuota, prueba.
+- Licencias: cuándo vence cada una (avisa 30 días antes y cuando ya venció).
+- Cobros: cada pago anotado (fecha, meses que cubre, monto, medio, quién cobró).
+- Informes: cobrado vs. esperado por mes (6 o 12 meses), quién debe, quién cobró, día del mes que pagan,
+  y una tabla cliente por mes con ✔ pagó / ✗ debe.
+
+DOS MODOS
+1) MODO LOCAL (ya funciona): los datos quedan solo en ESTE celular o PC. Sirve para empezar a probar.
+2) MODO NUBE (para que los dos socios vean lo mismo): usa Firebase, que es gratis para este uso.
+   Hasta que no pegues la configuración en config.js, queda en modo local.
+
+ARCHIVOS
+- index.html, app.css, app.js  : la app.
+- config.js                    : la configuración de Firebase y los mails de los socios.
+- firestore.rules              : las reglas de seguridad de la base (solo los dos socios).
+- sw.js, manifest.webmanifest  : para instalarla en el celular y usarla sin internet.
+- xlsx.js                  : lee y escribe Excel (no hace falta instalar nada).
+- icon.svg                 : el ícono.
+
+PASO A PASO: PASAR A LA NUBE (lo hace Rodrigo una sola vez, con Facundo al lado)
+1. Entrá a https://console.firebase.google.com con tu cuenta de Google.
+2. "Crear un proyecto" → poné un nombre (ej. rofac-clientes). Desactivá Google Analytics. "Crear".
+3. Menú izquierdo "Compilación" → "Authentication" → "Comenzar" → pestaña "Sign-in method"
+   → "Correo electrónico/contraseña" → activar → Guardar.
+4. En Authentication → "Users" → "Agregar usuario": creá una cuenta con el mail de Rodrigo y otra con
+   el mail de Facundo (contraseñas que cada uno elija). Quedan como usuarios de la app.
+5. Menú "Compilación" → "Firestore Database" → "Crear base de datos" → elegí "Modo de producción"
+   → la región más cercana (ej. southamerica-east1) → "Crear".
+6. En Firestore → pestaña "Reglas": borrá lo que hay, pegá el contenido de firestore.rules
+   CAMBIANDO los dos "PEGAR_MAIL_..." por los mails reales de Rodrigo y Facundo. "Publicar".
+7. Engranaje (arriba a la izquierda) → "Configuración del proyecto" → "Tus apps" → ícono "</>" (Web)
+   → poné un nombre → NO marcar Hosting → "Registrar app". Te muestra un bloque "const firebaseConfig = {...}".
+8. Abrí config.js y reemplazá los "PEGAR_AQUI" por esos valores (apiKey, authDomain, projectId,
+   storageBucket, messagingSenderId, appId). En "socios" poné los mails de los dos (los mismos de las reglas).
+9. Subí la carpeta a GitHub Pages (o cualquier hosting estático). Los DATOS no van al hosting:
+   están en Firebase. Lo que se sube es solo el código.
+10. Abrí la app en el celular → entrá con el mail y la contraseña de cada socio.
+
+IMPORTANTE SOBRE LOS DATOS
+- Las claves de los clientes están en la base de datos. Por eso la base solo la ven los dos socios
+  (las reglas lo garantizan). NO subas config.js con datos reales a un repositorio público (la configuración
+  de Firebase no es secreta, pero los datos sí). No subas la planilla RoFac_Control ni capturas con clientes reales.
+- Nunca pongas las claves de activación (generar_licencia*.py) en esta carpeta.
+
+PASAR LOS CLIENTES DE LA PLANILLA
+- Config → "Importar la planilla" → elegí el Excel RoFac_Control. Lee la hoja "Clientes".
+  Los que ya están (mismo nombre) no se repiten.
+- Columna "Pagó hasta" (AAAA-MM): hasta qué mes pagó. Si no la tiene, la app toma al cliente como
+  "al día hasta el mes actual" (salvo que esté en prueba). Revisá después los que deben.
+- Recomendado: antes de importar, en la planilla completá "Pagó hasta" para cada cliente.
+
+USO DIARIO
+- Cobro nuevo: pestaña Cobros → "＋ Registrar cobro". Elegí cliente: la app sugiere cuántos meses debe
+  y el monto. Si pagó menos o más, cambialo. "Cubre desde el mes" es el primer mes que paga ese cobro.
+- Borrar un cobro mal anotado: tocalo en la lista y confirmá.
+- Clave del cliente: en la ficha del cliente → "Copiar clave".
+- Informes: 6 o 12 meses. "Diferencia" = cobrado menos esperado (negativo = faltó cobrar ese mes).
+- Copia de seguridad: Config → "Descargar copia (Excel)". Guardala de vez en cuando.
+
+ESTADOS
+- En prueba: tiene prueba gratis y todavía no pagó.
+- Debe N meses: hay meses sin cubrir desde el primer mes que paga.
+- Al día: todo cubierto.
+- Dado de baja: ya no es cliente (no cuenta en los totales).
+
+HISTORIAL DE VERSIONES
+1.0.2 (04/12/2026): todos los archivos quedan en la misma carpeta (sin subcarpetas), para subirlos desde el iPad.
+1.0.1 (04/12/2026): cliente se identifica por nombre + programa (dos negocios de una misma persona).
+      Botón "Cargar clientes" en Config (solo en la versión con datos).
+1.0.0 (04/12/2026): primera versión. Clientes, licencias, claves, cobros, informes 6/12 meses,
+      importación de la planilla, copia en Excel, modo local y modo nube con Firebase.
