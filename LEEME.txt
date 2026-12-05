@@ -1,5 +1,5 @@
 CONTROL DE LICENCIAS Y COBROS - RoFac
-Versión 1.0.2 (04/12/2026)
+Versión 1.1.0 (05/12/2026)
 
 QUÉ ES
 Una app para el celular (y la PC) para llevar:
@@ -20,7 +20,7 @@ ARCHIVOS
 - firestore.rules              : las reglas de seguridad de la base (solo los dos socios).
 - sw.js, manifest.webmanifest  : para instalarla en el celular y usarla sin internet.
 - xlsx.js                  : lee y escribe Excel (no hace falta instalar nada).
-- icon.svg                 : el ícono.
+- logo.png, favicon.png, icono-*.png : el logo de RoFac (ícono de la app en el celular).
 
 PASO A PASO: PASAR A LA NUBE (lo hace Rodrigo una sola vez, con Facundo al lado)
 1. Entrá a https://console.firebase.google.com con tu cuenta de Google.
@@ -68,7 +68,25 @@ ESTADOS
 - Al día: todo cubierto.
 - Dado de baja: ya no es cliente (no cuenta en los totales).
 
+CÓMO ACTUALIZAR EN GITHUB (de 1.0.x a 1.1.0)
+1. Entrá al repositorio en GitHub → "Add file" → "Upload files".
+2. Arrastrá TODOS los archivos de este zip (index.html, app.js, app.css, sw.js, manifest.webmanifest, xlsx.js,
+   LEEME.txt y los .png nuevos). config.js va igual que el que ya tenían (es el mismo).
+3. "Commit changes". En 1-2 minutos se actualiza.
+4. Borrá el archivo icon.svg del repositorio (ya no se usa): tocalo → los tres puntitos → "Delete file".
+5. En el celular: cerrá la app del todo y abrila de nuevo (si no cambia, abrila dos veces).
+   Para que tome el ícono nuevo: borrá el acceso de la pantalla de inicio y volvé a "Agregar a pantalla de inicio".
+6. La primera vez pregunta "¿Quién sos?": cada uno elige su nombre en su celular.
+7. Uno solo (cualquiera) entra a Configuración → "Aplicar corrección de nombres". Se hace una sola vez.
+Los datos que ya estaban en Firebase no se tocan: se agregan gastos, reparto, agenda y comprobantes.
+
 HISTORIAL DE VERSIONES
+1.1.0 (05/12/2026): menú lateral, logo RoFac como ícono, colores (5 paletas) y modo oscuro.
+      "¿Quién sos?" una sola vez por celular. Clientes: arriba la persona, abajo el comercio; orden por vencimiento
+      o por nombre; "Activo hasta …" en cada uno. Al registrar un cobro de varios meses dice hasta qué día queda activado.
+      Reparto y gastos: mitad y mitad, gastos fijos todos los meses (ej. Claude), quién le pasa a quién y "Ya se lo pasó".
+      Agenda (visitas, instalaciones, llamadas) con avisos en el Inicio. Comprobantes de transferencia (foto/captura/PDF chico).
+      Botón "Aplicar corrección de nombres" para los 17 clientes de la planilla. WhatsApp desde la ficha del cliente.
 1.0.2 (04/12/2026): todos los archivos quedan en la misma carpeta (sin subcarpetas), para subirlos desde el iPad.
 1.0.1 (04/12/2026): cliente se identifica por nombre + programa (dos negocios de una misma persona).
       Botón "Cargar clientes" en Config (solo en la versión con datos).

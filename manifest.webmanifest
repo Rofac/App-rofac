@@ -1,3 +1,7 @@
-{ "name": "RoFac Clientes", "short_name": "Clientes", "id": "./?app=rofac-clientes",
-  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f4f6f8", "theme_color": "#1f4e5f",
-  "icons": [ { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" } ] }
+{ "name": "RoFac Clientes", "short_name": "RoFac", "id": "./?app=rofac-clientes",
+  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0c2547", "theme_color": "#143c6e",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ] }
