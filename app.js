@@ -1,7 +1,7 @@
 /* RoFac Clientes: licencias, claves, cobros, reparto entre socios, agenda e informes de los clientes de RoFac.
    Modo nube (Firebase, para los dos socios) o modo local (en este celular/PC) según config.js.
    1.1.0 (05/12/2026): menú lateral, logo, colores, "¿quién sos?", activo hasta, reparto y gastos, agenda, comprobantes. */
-const VERSION = '1.1.0';
+const VERSION = '1.1.2';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -186,10 +186,10 @@ function vInicio() {
   $('#main').innerHTML = `
     <div class="saludo"><img src="logo.png" alt="" style="width:46px;height:46px;border-radius:50%"><div><b>Hola, ${esc(yo)}</b><small class="cap" style="display:block">${diaTxt(h)}</small></div></div>
     <div class="kpis">
-      <div class="kpi verde"><small>Cobrado en ${MESES[+mesHoy().slice(5) - 1]}</small><b class="num">${fmt(cobradoMes)}</b></div>
-      <div class="kpi rojo"><small>Nos deben</small><b class="num">${fmt(total)}</b><small>${deben.length} ${deben.length === 1 ? 'cliente' : 'clientes'}</small></div>
-      <div class="kpi"><small>Clientes activos</small><b class="num">${cs.length}</b></div>
-      <div class="kpi amar"><small>Licencias por vencer</small><b class="num">${lic.length}</b></div>
+      <div class="kpi verde tocable" data-kpi="cobros"><small>Cobrado en ${MESES[+mesHoy().slice(5) - 1]}</small><b class="num">${fmt(cobradoMes)}</b></div>
+      <div class="kpi rojo tocable" data-kpi="debe"><small>Nos deben</small><b class="num">${fmt(total)}</b><small>${deben.length} ${deben.length === 1 ? 'cliente' : 'clientes'}</small></div>
+      <div class="kpi tocable" data-kpi="todos"><small>Clientes activos</small><b class="num">${cs.length}</b></div>
+      <div class="kpi amar tocable" data-kpi="licencia"><small>Licencias por vencer</small><b class="num">${lic.length}</b></div>
     </div>
     <div class="pasa" id="irReparto" style="cursor:pointer"><small>Reparto de ${MESES[+mesHoy().slice(5) - 1]} · cada uno ${fmt(r.mitad)}</small><b>${lineaRep}</b></div>
     <div class="bloque"><h3>Agenda: atrasado y próximos 7 días <button class="btn chico der" id="btnAgNueva">＋ Anotar</button></h3>
@@ -208,6 +208,8 @@ function vInicio() {
       ${pruebas.map(x => filaCliente(x.c, `<div class="der"><div class="hasta">termina <b>${fecha(x.c.prueba_hasta)}</b></div></div>`)).join('') || '<div class="vacio">Ninguna prueba termina esta semana.</div>'}
     </div>`;
   $('#irReparto').onclick = () => ir('reparto');
+  /* 1.1.1: las tarjetas de arriba llevan a su pantalla (clientes ya filtrados) */
+  $$('[data-kpi]').forEach(k => k.onclick = () => { const v = k.dataset.kpi; if (v === 'cobros') ir('cobros'); else { FILTRO = v; ir('clientes'); } });
   $('#btnAgNueva').onclick = () => formAgenda();
   enlazarFilas();
 }
@@ -697,6 +699,13 @@ function formCobro(clienteId = '') {
       <div class="campo"><label for="cPeriodo">Desde el mes</label><input type="month" id="cPeriodo"></div>
     </div>
     <div class="resalta" id="cHasta"></div>
+    <div class="bloque-lic">
+      <div class="dos siempre">
+        <div class="campo"><label for="cLic">Licencia hasta</label><input type="date" id="cLic"></div>
+        <div class="campo"><label for="cClave">Clave nueva (opcional)</label><input id="cClave" autocomplete="off" autocapitalize="characters" placeholder="Pegala acá"></div>
+      </div>
+      <div class="ayuda" id="cLicAyuda" style="margin:-4px 0 8px"></div>
+    </div>
     <div class="dos siempre">
       <div class="campo"><label for="cMonto">Monto cobrado ($)</label><input id="cMonto" inputmode="decimal"></div>
       <div class="campo"><label for="cFecha">Fecha del cobro</label><input type="date" id="cFecha" value="${hoy()}"></div>
@@ -725,9 +734,15 @@ function formCobro(clienteId = '') {
       const h1 = activoHasta(c.primer_mes ? c : { ...c, primer_mes: per }, [...pagosDe(c), nuevo]);
       const finReal = h1 && h1.f > finMes(fin) ? h1.f : finMes(fin);
       $('#cHasta').innerHTML = `Cubre <b>${meses === 1 ? mesLargo(per) : mesLargo(per) + ' a ' + mesLargo(fin)}</b> (${meses} ${meses === 1 ? 'mes' : 'meses'}).<br>Queda activado hasta el <b>${fecha(finReal)}</b>.`;
+      /* 1.1.2: la licencia se propone hasta la misma fecha que cubre el cobro (se puede cambiar) */
+      if (!$('#cLic').dataset.tocado) $('#cLic').value = c.licencia_vence && c.licencia_vence > finReal ? c.licencia_vence : finReal;
+      const lv = $('#cLic').value;
+      $('#cLicAyuda').innerHTML = (c.licencia_vence ? `Ahora la licencia vence el <b>${fecha(c.licencia_vence)}</b>. ` : 'Todavía no tiene fecha de licencia cargada. ') +
+        (lv && lv !== c.licencia_vence ? `Al guardar queda <b>${fecha(lv)}</b>: acordate de generarle la clave nueva hasta esa fecha${c.codigo_equipo ? ` (código ${esc(c.codigo_equipo)})` : ''}.` : '');
     } else $('#cHasta').textContent = 'Elegí desde qué mes cubre.';
   };
-  $('#cCliente').onchange = () => { $('#cPeriodo').dataset.tocado = ''; $('#cMonto').dataset.tocado = ''; $('#cMeses').dataset.tocado = ''; actualizar(); };
+  $('#cCliente').onchange = () => { $('#cPeriodo').dataset.tocado = ''; $('#cMonto').dataset.tocado = ''; $('#cMeses').dataset.tocado = ''; $('#cLic').dataset.tocado = ''; $('#cClave').value = ''; actualizar(); };
+  $('#cLic').oninput = () => { $('#cLic').dataset.tocado = '1'; actualizar(); };
   $('#cMeses').oninput = () => { $('#cMeses').dataset.tocado = '1'; $('#cMonto').dataset.tocado = ''; actualizar(); };
   $('#cPeriodo').oninput = () => { $('#cPeriodo').dataset.tocado = '1'; actualizar(); };
   $('#cMonto').oninput = () => { $('#cMonto').dataset.tocado = '1'; };
@@ -781,12 +796,17 @@ async function guardarCobro() {
   const id = await alta('pagos', { cliente_id: c.id, cliente_nombre: titulo(c), fecha: fechaC, periodo, meses, monto,
     medio: $('#cMedio').value, cobro_por: $('#cPor').value, nota: $('#cNota').value.trim(), creado: new Date().toISOString(), creado_por: quienSoy() });
   if (!c.primer_mes) await cambiar('clientes', c.id, { primer_mes: periodo });
+  /* 1.1.2: actualiza la licencia del cliente (fecha y clave) en el mismo paso */
+  const lic = $('#cLic').value, clave = $('#cClave').value.replace(/\s+/g, '').toUpperCase(), cambiosLic = {};
+  if (lic && lic !== c.licencia_vence) cambiosLic.licencia_vence = lic;
+  if (clave && clave !== c.clave) cambiosLic.clave = clave;
+  if (Object.keys(cambiosLic).length) await cambiar('clientes', c.id, cambiosLic);
   if (comp) {
     try { const cid = await alta('comprobantes', { pago_id: id, ...comp, creado: new Date().toISOString(), creado_por: quienSoy() }); await cambiar('pagos', id, { comprobante_id: cid }); }
     catch (e) { cerrarModal(); toast('El cobro se guardó, pero el comprobante no: ' + e.message); return; }
   }
   const h = activoHasta(cli(c.id) || c);
-  cerrarModal(); toast(`Cobro anotado: ${persona(c)} ${fmt(monto)}${h ? ' · activo hasta ' + fecha(h.f) : ''}`);
+  cerrarModal(); toast(`Cobro anotado: ${persona(c)} ${fmt(monto)}${h ? ' · activo hasta ' + fecha(h.f) : ''}${cambiosLic.licencia_vence ? ' · licencia hasta ' + fecha(cambiosLic.licencia_vence) : ''}`);
 }
 
 function detalleCobro(p) {

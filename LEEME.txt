@@ -92,3 +92,6 @@ HISTORIAL DE VERSIONES
       Botón "Cargar clientes" en Config (solo en la versión con datos).
 1.0.0 (04/12/2026): primera versión. Clientes, licencias, claves, cobros, informes 6/12 meses,
       importación de la planilla, copia en Excel, modo local y modo nube con Firebase.
+
+1.1.1 (10/12/2026): en Inicio, las tarjetas de arriba se pueden tocar (Cobrado -> Cobros; Nos deben, Clientes activos y Licencias por vencer -> Clientes ya filtrado).
+1.1.2 (10/12/2026): al registrar un cobro, la licencia se pone sola hasta la misma fecha que cubre el pago (se puede cambiar) y se puede pegar la clave nueva ahi mismo.
